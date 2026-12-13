@@ -1,6 +1,16 @@
 import { useState } from 'react'
-import { readVocabulary, writeVocabulary } from '../data/vocabulary'
-import { generalTopic, readTopics, writeTopics } from '../data/topics'
+import {
+  communityWordIds,
+  readVocabulary,
+  writeHiddenCommunityWordIds,
+  writeVocabulary,
+} from '../data/vocabulary'
+import {
+  communityTopicIds,
+  generalTopic,
+  readTopics,
+  writeTopics,
+} from '../data/topics'
 
 export default function useVocabulary() {
   const [initialData] = useState(() => {
@@ -15,12 +25,16 @@ export default function useVocabulary() {
     return {
       words,
       topics: savedTopics.topics,
+      hiddenCommunityWordIds: vocabulary.hiddenCommunityWordIds,
       vocabularyError: vocabulary.error,
       topicsError: savedTopics.error,
     }
   })
   const [words, setWords] = useState(initialData.words)
   const [topics, setTopics] = useState(initialData.topics)
+  const [hiddenCommunityWordIds, setHiddenCommunityWordIds] = useState(
+    initialData.hiddenCommunityWordIds,
+  )
   const [vocabularyError, setVocabularyError] = useState(initialData.vocabularyError)
   const [topicsError, setTopicsError] = useState(initialData.topicsError)
 
@@ -61,6 +75,7 @@ export default function useVocabulary() {
 
   function deleteTopic(topicId) {
     if (topicId === generalTopic.id) return 'El tema General no se puede eliminar.'
+    if (communityTopicIds.has(topicId)) return 'Las categorías comunitarias no se pueden eliminar.'
     if (!topics.some((topic) => topic.id === topicId)) return 'No se encontró el tema.'
 
     saveWords(words.map((word) =>
@@ -85,6 +100,17 @@ export default function useVocabulary() {
   }
 
   function deleteWord(id) {
+    if (communityWordIds.has(id) && !hiddenCommunityWordIds.includes(id)) {
+      const nextHiddenIds = [...hiddenCommunityWordIds, id]
+      try {
+        writeHiddenCommunityWordIds(nextHiddenIds)
+        setHiddenCommunityWordIds(nextHiddenIds)
+      } catch {
+        setVocabularyError('No se pudo guardar el cambio en este navegador.')
+        return
+      }
+    }
+
     saveWords(words.filter((word) => word.id !== id))
   }
 

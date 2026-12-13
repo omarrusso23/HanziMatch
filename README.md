@@ -1,6 +1,6 @@
 # Hanzi Match
 
-Aplicación para practicar vocabulario chino. Incluye una página de bienvenida, un tema oscuro inspirado en las artes marciales y la danza tradicional, y una zona para organizar caracteres, pinyin y significados en español por temas. Las palabras, los temas y los juegos se guardan en el navegador.
+Aplicación para practicar vocabulario chino. Incluye una página de bienvenida, un tema oscuro inspirado en las artes marciales y la danza tradicional, y una zona para organizar caracteres, pinyin y significados en español por temas. El vocabulario comunitario se publica junto con la aplicación; las palabras personales, los temas y los juegos se guardan en el navegador.
 
 Para continuar el desarrollo, consulta la [guía de desarrollo](./docs/GUIA_DE_DESARROLLO.md), que explica estilos, diseño responsive, datos, juegos nuevos, pruebas y publicación.
 
@@ -18,11 +18,15 @@ npm run dev
 ## Estructura del proyecto
 
 - `src/components/`: navegación, pantallas y controles reutilizables.
-- `src/data/vocabulary.js`: palabras de ejemplo y lectura/escritura del almacenamiento local.
+- `src/data/vocabulary.js`: vocabulario comunitario y lectura/escritura del almacenamiento local.
 - `src/data/topics.js`: temas del vocabulario y almacenamiento local.
 - `src/hooks/useVocabulary.js`: estado y acciones del vocabulario.
 - `src/hooks/useCustomGames.js`: estado y almacenamiento de los juegos creados por el usuario.
 - `src/games/`: juegos y su catálogo.
+
+### Proponer vocabulario comunitario
+
+Al añadir una palabra, «Proponer para el vocabulario común» abre un issue de GitHub con sus datos. Hace falta iniciar sesión en GitHub para enviarlo. Las propuestas se revisan; las aprobadas se agregan a `starterWords` en `src/data/vocabulary.js` y aparecen para todos cuando se publica la actualización. No hay un servidor: «Guardar palabra» conserva la palabra solo en el navegador actual.
 
 ### Crear juegos
 

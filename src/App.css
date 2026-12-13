@@ -1906,6 +1906,10 @@ p {
   margin-top: 4px;
 }
 
+.community-suggestion-button {
+  width: 100%;
+}
+
 @keyframes nudge {
   0%, 100% { transform: translateX(0); }
   33% { transform: translateX(-3px); }

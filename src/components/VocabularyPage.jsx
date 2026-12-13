@@ -3,6 +3,7 @@ import Icon from './Icon'
 import SpeechButton from './SpeechButton'
 import TopicModal from './TopicModal'
 import DeleteTopicModal from './DeleteTopicModal'
+import { communityTopicIds } from '../data/topics'
 
 export default function VocabularyPage({
   words,
@@ -77,7 +78,7 @@ export default function VocabularyPage({
               >
                 {topic.name} <span>{count}</span>
               </button>
-              {topic.id !== 'general' && (
+              {topic.id !== 'general' && !communityTopicIds.has(topic.id) && (
                 <button
                   className="topic-delete-button"
                   type="button"

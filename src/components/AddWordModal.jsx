@@ -14,6 +14,32 @@ export default function AddWordModal({ onAdd, onClose, topics, initialTopicId })
     setForm((currentForm) => ({ ...currentForm, [field]: value }))
   }
 
+  function suggestWord() {
+    const word = {
+      hanzi: form.hanzi.trim(),
+      pinyin: form.pinyin.trim(),
+      meaning: form.meaning.trim(),
+    }
+    if (!word.hanzi || !word.pinyin || !word.meaning) {
+      setError('Completa los tres campos antes de proponer la palabra.')
+      return
+    }
+
+    const issueUrl = new URL('https://github.com/omarrusso23/HanziMatch/issues/new')
+    issueUrl.searchParams.set('title', `Propuesta de vocabulario: ${word.hanzi}`)
+    issueUrl.searchParams.set(
+      'body',
+      [
+        '## Propuesta de vocabulario comunitario',
+        '',
+        `- Hanzi: ${word.hanzi}`,
+        `- Pinyin: ${word.pinyin}`,
+        `- Significado: ${word.meaning}`,
+      ].join('\n'),
+    )
+    window.open(issueUrl.href, '_blank', 'noopener,noreferrer')
+  }
+
   function handleSubmit(event) {
     event.preventDefault()
     const word = {
@@ -50,7 +76,9 @@ export default function AddWordModal({ onAdd, onClose, topics, initialTopicId })
         </button>
         <div className="eyebrow"><span className="eyebrow-line" /> AÑÁDELA A TU LISTA</div>
         <h2 id="modal-title">Añadir una palabra</h2>
-        <p className="modal-intro">Guarda una palabra para recordarla y practicarla en tu próximo juego.</p>
+        <p className="modal-intro">
+          Guardar añade la palabra a este navegador. Para compartirla con todos, envíala a revisión.
+        </p>
         <form onSubmit={handleSubmit}>
           <label>
             Caracteres chinos
@@ -89,6 +117,13 @@ export default function AddWordModal({ onAdd, onClose, topics, initialTopicId })
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="primary-button modal-submit" type="submit">
             <Icon name="plus" size={18} /> Guardar palabra
+          </button>
+          <button
+            className="secondary-button community-suggestion-button"
+            type="button"
+            onClick={suggestWord}
+          >
+            Proponer para el vocabulario común
           </button>
         </form>
       </section>
