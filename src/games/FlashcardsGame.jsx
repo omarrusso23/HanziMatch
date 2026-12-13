@@ -78,8 +78,10 @@ export default function FlashcardsGame({ words, title, onExit }) {
           <div className="flashcard-counter">
             TARJETA {words.length - queue.length + 1} <span>/ {words.length}</span>
           </div>
-          <strong className="flashcard-hanzi">{currentWord.hanzi}</strong>
-          <SpeechButton text={currentWord.hanzi} />
+          <div className="flashcard-hanzi-row">
+            <strong className="flashcard-hanzi">{currentWord.hanzi}</strong>
+            <SpeechButton text={currentWord.hanzi} />
+          </div>
           {isRevealed ? (
             <div className="flashcard-answer">
               <span>{currentWord.pinyin}</span>

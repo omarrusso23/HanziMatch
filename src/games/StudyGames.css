@@ -37,8 +37,20 @@
   line-height: 1.15;
 }
 
+.flashcard-hanzi-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
 .flashcard .speech-control {
-  margin: 14px 0 9px;
+  margin: 0;
+}
+
+.flashcard .speech-button {
+  width: 36px;
+  height: 36px;
 }
 
 .flashcard-prompt {

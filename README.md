@@ -6,7 +6,7 @@ Para continuar el desarrollo, consulta la [guía de desarrollo](./docs/GUIA_DE_D
 
 La paleta se inspira en la tinta, el bermellón, el dorado y el jade; sus variables están centralizadas en `src/index.css`.
 
-La pronunciación intenta reproducir audio en línea de Youdao, por lo que no hace falta instalar una voz. Requiere conexión a internet y envía el carácter solicitado a ese servicio. El endpoint no es una API oficial documentada y puede cambiar o dejar de estar disponible. En las pruebas de esta app, Chromium bloqueó la respuesta con `ERR_BLOCKED_BY_ORB`; por eso la reproducción no está garantizada. Una alternativa fiable para GitHub Pages requerirá un proveedor compatible o un proxy externo.
+La pronunciación usa la síntesis de voz del navegador y no envía texto a un servicio externo. Requiere que el navegador y el dispositivo admitan voz y, para una pronunciación adecuada, que tengan una voz china instalada.
 
 ## Ejecutar en local
 

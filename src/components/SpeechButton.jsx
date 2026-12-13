@@ -6,7 +6,7 @@ const errorDuration = 10_000
 
 export default function SpeechButton({ text, className = '' }) {
   const [error, setError] = useState('')
-  const audioRef = useRef(null)
+  const utteranceRef = useRef(null)
   const errorTimerRef = useRef(null)
 
   function clearErrorTimer() {
@@ -28,39 +28,46 @@ export default function SpeechButton({ text, className = '' }) {
   function speak() {
     clearErrorTimer()
     setError('')
-    audioRef.current?.pause()
-    audioRef.current = null
 
-    if (typeof window.Audio !== 'function') {
-      showError('Este navegador no puede reproducir audio en línea.')
+    const synthesis = window.speechSynthesis
+    if (!synthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
+      showError('Este navegador no admite la pronunciación por voz.')
       return
     }
 
-    const audioUrl = new URL('https://dict.youdao.com/dictvoice')
-    audioUrl.searchParams.set('audio', text)
-    audioUrl.searchParams.set('type', '2')
+    synthesis.cancel()
+    const utterance = new window.SpeechSynthesisUtterance(text)
+    utterance.lang = 'zh-CN'
+    const voices = synthesis.getVoices()
+    const chineseVoice = voices.find((voice) => /^zh[-_]cn$/i.test(voice.lang))
+      ?? voices.find((voice) => /^(zh|cmn)([-_]|$)/i.test(voice.lang))
+    if (chineseVoice) utterance.voice = chineseVoice
 
-    const audio = new window.Audio(audioUrl.toString())
-    audioRef.current = audio
-    audio.onerror = () => {
-      if (audioRef.current !== audio) return
-      audioRef.current = null
-      showError('No se pudo cargar la voz en línea. Comprueba tu conexión e inténtalo de nuevo.')
+    utteranceRef.current = utterance
+    utterance.onerror = (event) => {
+      if (utteranceRef.current !== utterance) return
+      utteranceRef.current = null
+      if (event.error === 'canceled' || event.error === 'interrupted') return
+      showError('No se pudo reproducir la voz. Comprueba que tu dispositivo tenga una voz china instalada.')
     }
-    audio.onended = () => {
-      if (audioRef.current === audio) audioRef.current = null
+    utterance.onend = () => {
+      if (utteranceRef.current === utterance) utteranceRef.current = null
     }
 
-    audio.play().catch(() => {
-      if (audioRef.current !== audio) return
-      audioRef.current = null
-      showError('No se pudo reproducir la voz en línea. Comprueba tu conexión e inténtalo de nuevo.')
-    })
+    try {
+      synthesis.speak(utterance)
+    } catch {
+      utteranceRef.current = null
+      showError('No se pudo iniciar la voz. Comprueba que tu dispositivo tenga una voz china instalada.')
+    }
   }
 
   useEffect(() => () => {
     if (errorTimerRef.current !== null) window.clearTimeout(errorTimerRef.current)
-    audioRef.current?.pause()
+    if (utteranceRef.current) {
+      window.speechSynthesis?.cancel()
+      utteranceRef.current = null
+    }
   }, [])
 
   return (
@@ -69,8 +76,8 @@ export default function SpeechButton({ text, className = '' }) {
         className="speech-button"
         type="button"
         onClick={speak}
-        aria-label={`Escuchar pronunciación de ${text} en chino; audio en línea de Youdao`}
-        title="Audio en línea de Youdao; se envía este carácter para generar la voz"
+        aria-label={`Escuchar pronunciación de ${text} en chino`}
+        title="Escuchar pronunciación usando una voz china del dispositivo"
       >
         <Icon name="volume" size={16} />
       </button>
