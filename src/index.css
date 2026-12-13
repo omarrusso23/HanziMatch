@@ -1,24 +1,37 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Noto+Serif+SC:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
   font-family: 'DM Sans', 'Segoe UI', sans-serif;
-  color: #23332d;
-  background: #f7f8f4;
+  color: #f5f2eb;
+  background: #0f0e0e;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
   font-weight: 400;
+  color-scheme: dark;
 
-  --ink: #23332d;
-  --muted: #818a83;
-  --green: #2e7158;
-  --green-dark: #225942;
-  --green-pale: #e7f0e9;
-  --paper: #fff;
-  --line: #e9ece6;
-  --serif: 'DM Serif Display', Georgia, serif;
+  --surface: #0F0E0E;
+  --surface-raised: #1a1818;
+  --surface-elevated: #2b2727;
+  --surface-soft: #171515;
+  --primary: #e62e25;
+  --primary-hover: #ff4238;
+  --accent: #d4af37;
+  --jade: #4a9e86;
+  --ink: #f5f2eb;
+  --muted: #a39e98;
+  --primary-rgb: 230, 46, 37;
+  --accent-rgb: 212, 175, 55;
+  --jade-rgb: 74, 158, 134;
+  --green: var(--primary);
+  --green-dark: var(--primary-hover);
+  --green-pale: #17241d;
+  --paper: var(--surface-raised);
+  --line: #2b2727;
+  --grain-texture: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+  --serif: 'Space Grotesk', 'DM Sans', sans-serif;
   --hanzi: 'Noto Serif SC', 'Songti SC', serif;
 }
 
@@ -30,6 +43,51 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background-color: #0f0e0e;
+  background-image:
+    radial-gradient(circle at 24% 22%, rgba(230, 46, 37, 0.58) 0%, transparent 26%),
+    radial-gradient(circle at 74% 72%, rgba(212, 175, 55, 0.32) 0%, transparent 24%),
+    radial-gradient(circle at 52% 48%, rgba(74, 158, 134, 0.28) 0%, transparent 21%),
+    radial-gradient(circle at 47% 40%, rgba(255, 66, 56, 0.42) 0%, transparent 24%),
+    radial-gradient(circle at 70% 59%, rgba(230, 46, 37, 0.42) 0%, transparent 24%),
+    radial-gradient(circle at 5% 24%, rgba(230, 46, 37, 0.25) 0%, transparent 58%),
+    radial-gradient(circle at 95% 82%, rgba(212, 175, 55, 0.14) 0%, transparent 52%),
+    linear-gradient(180deg, #0f0e0e 0%, #080707 100%);
+  background-position: center;
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+body::after {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  background-image: var(--grain-texture);
+  background-size: 180px 180px;
+  content: '';
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  body {
+    background-attachment: scroll;
+  }
+}
+
+@media (max-width: 335px) {
+  body {
+    min-width: 0;
+  }
 }
 
 button,
@@ -44,11 +102,11 @@ button {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
-  outline: 3px solid #85b99c;
+  outline: 3px solid var(--primary);
   outline-offset: 3px;
 }
 
 ::selection {
-  color: var(--green-dark);
-  background: #d7eadc;
+  color: var(--surface);
+  background: var(--primary);
 }

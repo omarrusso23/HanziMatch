@@ -1,6 +1,12 @@
 # Hanzi Match
 
-Aplicación para practicar vocabulario chino. Añade caracteres, pinyin y su significado en español; las palabras se guardan en el navegador y puedes repasarlas con un juego de parejas.
+Aplicación para practicar vocabulario chino. Incluye una página de bienvenida, un tema oscuro inspirado en las artes marciales y la danza tradicional, y una zona para organizar caracteres, pinyin y significados en español por temas. Las palabras, los temas y los juegos se guardan en el navegador.
+
+Para continuar el desarrollo, consulta la [guía de desarrollo](./docs/GUIA_DE_DESARROLLO.md), que explica estilos, diseño responsive, datos, juegos nuevos, pruebas y publicación.
+
+La paleta se inspira en la tinta, el bermellón, el dorado y el jade; sus variables están centralizadas en `src/index.css`.
+
+La pronunciación intenta reproducir audio en línea de Youdao, por lo que no hace falta instalar una voz. Requiere conexión a internet y envía el carácter solicitado a ese servicio. El endpoint no es una API oficial documentada y puede cambiar o dejar de estar disponible. En las pruebas de esta app, Chromium bloqueó la respuesta con `ERR_BLOCKED_BY_ORB`; por eso la reproducción no está garantizada. Una alternativa fiable para GitHub Pages requerirá un proveedor compatible o un proxy externo.
 
 ## Ejecutar en local
 
@@ -8,6 +14,27 @@ Aplicación para practicar vocabulario chino. Añade caracteres, pinyin y su sig
 npm install
 npm run dev
 ```
+
+## Estructura del proyecto
+
+- `src/components/`: navegación, pantallas y controles reutilizables.
+- `src/data/vocabulary.js`: palabras de ejemplo y lectura/escritura del almacenamiento local.
+- `src/data/topics.js`: temas del vocabulario y almacenamiento local.
+- `src/hooks/useVocabulary.js`: estado y acciones del vocabulario.
+- `src/hooks/useCustomGames.js`: estado y almacenamiento de los juegos creados por el usuario.
+- `src/games/`: juegos y su catálogo.
+
+### Crear juegos
+
+En «Mi vocabulario» puedes crear y eliminar temas, asignarles palabras y filtrarlas por sección. Al eliminar un tema, sus palabras pasan a «General» y los juegos ya creados conservan su selección. En «Mis juegos», elige un tema para usar todas sus palabras —incluidas las que añadas después— o selecciona palabras concretas. El catálogo incluye parejas, tarjetas de memoria con recuerdo activo y un reto de significados de opción múltiple. Si eliminas palabras de una selección guardada, esa ronda solo podrá jugarse cuando conserve el mínimo requerido.
+
+### Añadir un juego
+
+1. Crea un componente en `src/games/` que reciba `{ words, onExit }`.
+2. Regístralo en `src/games/registry.js` con un `id`, título, descripción, icono, `minWords`, `roundSize` y el componente.
+3. Si el juego necesita un icono nuevo, añádelo a `src/components/Icon.jsx`.
+
+El catálogo genera las opciones de la pantalla de inicio y de creación de juegos; `App.jsx` carga el juego seleccionado. No hace falta añadir rutas ni lógica específica del juego a `App.jsx`.
 
 ## Compilar y publicar
 
