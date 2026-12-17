@@ -11,6 +11,7 @@ import {
   readTopics,
   writeTopics,
 } from '../data/topics'
+import { parseVocabularyImport } from '../data/vocabularyImport'
 
 export default function useVocabulary() {
   const [initialData] = useState(() => {
@@ -99,6 +100,32 @@ export default function useVocabulary() {
     return ''
   }
 
+  function importWords(text, topicId) {
+    if (!topics.some((topic) => topic.id === topicId)) {
+      return { error: 'Selecciona un tema válido para importar las palabras.' }
+    }
+
+    const result = parseVocabularyImport(text, words)
+    if (result.error) return result
+
+    const importedWords = result.words.map((word) => ({
+      ...word,
+      topicId,
+      id: `${Date.now()}-${Math.random()}`,
+    }))
+    const nextWords = [...importedWords, ...words]
+    try {
+      writeVocabulary(nextWords)
+    } catch {
+      const error = 'No se pudieron guardar las palabras importadas en este navegador.'
+      setVocabularyError(error)
+      return { error }
+    }
+    setWords(nextWords)
+    setVocabularyError('')
+    return { count: importedWords.length, error: '' }
+  }
+
   function deleteWord(id) {
     if (communityWordIds.has(id) && !hiddenCommunityWordIds.includes(id)) {
       const nextHiddenIds = [...hiddenCommunityWordIds, id]
@@ -115,5 +142,5 @@ export default function useVocabulary() {
   }
 
   const storageError = [vocabularyError, topicsError].filter(Boolean).join(' ')
-  return { words, topics, storageError, addWord, addTopic, deleteTopic, deleteWord }
+  return { words, topics, storageError, addWord, importWords, addTopic, deleteTopic, deleteWord }
 }

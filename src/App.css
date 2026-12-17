@@ -940,7 +940,52 @@ p {
 .vocabulary-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
+}
+
+.import-modal {
+  width: min(600px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  color: #aab6c3;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.import-modal pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 12px;
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-radius: 6px;
+  white-space: pre;
+}
+
+.import-modal textarea {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid rgba(224, 238, 255, 0.12);
+  border-radius: 6px;
+  color: #e6edf5;
+  background: rgba(5, 8, 12, 0.36);
+  font: inherit;
+  resize: vertical;
+}
+
+.import-copy-button {
+  margin: 8px 0;
+}
+
+.import-copy-message {
+  margin: 4px 0 12px;
+}
+
+.import-success {
+  color: #91c99e;
+  font-size: 12px;
 }
 
 .topic-add-button {

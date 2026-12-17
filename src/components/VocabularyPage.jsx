@@ -1,14 +1,16 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from './Icon'
 import SpeechButton from './SpeechButton'
 import TopicModal from './TopicModal'
 import DeleteTopicModal from './DeleteTopicModal'
+import ImportVocabularyModal from './ImportVocabularyModal'
 import { communityTopicIds } from '../data/topics'
 
 export default function VocabularyPage({
   words,
   topics,
   onAddWord,
+  onImportWords,
   onAddTopic,
   onDeleteTopic,
   onDeleteWord,
@@ -17,7 +19,22 @@ export default function VocabularyPage({
   const [search, setSearch] = useState('')
   const [selectedTopicId, setSelectedTopicId] = useState('all')
   const [isAddingTopic, setIsAddingTopic] = useState(false)
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false)
   const [topicToDelete, setTopicToDelete] = useState(null)
+  const [importMessage, setImportMessage] = useState(null)
+  const [isImporting, setIsImporting] = useState(false)
+  const importButtonRef = useRef(null)
+  const importWordsRef = useRef(onImportWords)
+  const mountedRef = useRef(false)
+
+  useEffect(() => {
+    importWordsRef.current = onImportWords
+  }, [onImportWords])
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => { mountedRef.current = false }
+  }, [])
 
   const filteredWords = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -41,6 +58,37 @@ export default function VocabularyPage({
     setTopicToDelete(null)
   }
 
+  function closeImportModal() {
+    setIsImportModalOpen(false)
+    requestAnimationFrame(() => importButtonRef.current?.focus())
+  }
+
+  async function handleImport(event) {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) return
+
+    setImportMessage(null)
+    setIsImporting(true)
+    let text
+    try {
+      text = await file.text()
+    } catch {
+      if (mountedRef.current) {
+        setImportMessage({ error: 'No se pudo leer el archivo seleccionado.' })
+        setIsImporting(false)
+      }
+      return
+    }
+    if (!mountedRef.current) return
+    const result = importWordsRef.current(text, selectedTopicId === 'all' ? 'general' : selectedTopicId)
+    setImportMessage(result.error
+      ? { error: result.error }
+      : { success: `Se importaron ${result.count} ${result.count === 1 ? 'palabra' : 'palabras'}.` })
+    if (!result.error) closeImportModal()
+    setIsImporting(false)
+  }
+
   return (
     <div className="page-content list-page">
       <div className="eyebrow"><span className="eyebrow-line" /> TU COLECCIÓN PERSONAL</div>
@@ -50,6 +98,9 @@ export default function VocabularyPage({
           <p>Cada palabra que añades es un paso más.</p>
         </div>
         <div className="vocabulary-actions">
+          <button ref={importButtonRef} className="secondary-button topic-add-button" type="button" onClick={() => { setImportMessage(null); setIsImportModalOpen(true) }}>
+            Importar JSON
+          </button>
           <button className="secondary-button topic-add-button" onClick={() => setIsAddingTopic(true)}>
             <Icon name="plus" size={16} /> Crear tema
           </button>
@@ -58,6 +109,8 @@ export default function VocabularyPage({
           </button>
         </div>
       </div>
+
+      {importMessage?.success && <p className="import-success" role="status">{importMessage.success}</p>}
 
       <div className="topic-filter" role="group" aria-label="Filtrar vocabulario por tema">
         <button
@@ -155,6 +208,15 @@ export default function VocabularyPage({
           onCreateTopic={onAddTopic}
           onClose={() => setIsAddingTopic(false)}
           onCreated={handleTopicCreated}
+        />
+      )}
+      {isImportModalOpen && (
+        <ImportVocabularyModal
+          topicName={topics.find((topic) => topic.id === selectedTopicId)?.name ?? 'General'}
+          error={importMessage?.error}
+          isImporting={isImporting}
+          onImport={handleImport}
+          onClose={closeImportModal}
         />
       )}
       {topicToDelete && (

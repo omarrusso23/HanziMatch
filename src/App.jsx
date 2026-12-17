@@ -18,6 +18,7 @@ export default function App() {
     topics,
     storageError,
     addWord,
+    importWords,
     addTopic,
     deleteTopic,
     deleteWord,
@@ -159,6 +160,7 @@ export default function App() {
                 words={words}
                 topics={topics}
                 onAddWord={openAddWord}
+                onImportWords={importWords}
                 onAddTopic={addTopic}
                 onDeleteTopic={deleteTopic}
                 onDeleteWord={deleteWord}
