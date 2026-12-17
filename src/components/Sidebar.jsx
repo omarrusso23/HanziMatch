@@ -3,6 +3,7 @@ import Icon from './Icon'
 const navigation = [
   { id: 'learn', label: 'Aprender', icon: 'sparkle' },
   { id: 'vocabulary', label: 'Mi vocabulario', icon: 'book' },
+  { id: 'study', label: 'Estudiar', icon: 'bookOpen' },
   { id: 'games', label: 'Mis juegos', icon: 'cards' },
 ]
 

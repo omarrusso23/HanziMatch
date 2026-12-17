@@ -11,6 +11,7 @@ export default function CustomGamesPage({
   onCreate,
   onDelete,
   onPlay,
+  onPlayDefault,
 }) {
   const [title, setTitle] = useState('')
   const [gameType, setGameType] = useState(games[0]?.id ?? '')
@@ -19,6 +20,7 @@ export default function CustomGamesPage({
   const [selectedIds, setSelectedIds] = useState([])
   const [formError, setFormError] = useState('')
   const selectedGameType = games.find((game) => game.id === gameType)
+  const defaultGame = games[0]
   const maxWords = selectedGameType?.roundSize ?? 5
   const minWords = selectedGameType?.minWords ?? 2
   const selectedTopicWords = words.filter((word) => word.topicId === selectedTopicId)
@@ -83,6 +85,34 @@ export default function CustomGamesPage({
       </div>
 
       {error && <div className="storage-alert" role="status">{error}</div>}
+
+      {defaultGame && (
+        <section className="default-game-section" aria-labelledby="default-game-heading">
+          <div className="section-heading">
+            <div><div className="eyebrow">LISTO PARA JUGAR</div><h2 id="default-game-heading">Juego predeterminado</h2></div>
+          </div>
+          <article className="saved-game-card">
+            <span className="game-option-icon"><Icon name={defaultGame.icon} size={19} /></span>
+            <div className="saved-game-copy">
+              <h3>Práctica de vocabulario</h3>
+              <p>{defaultGame.title} · Todo tu vocabulario · {words.length} {words.length === 1 ? 'palabra' : 'palabras'}</p>
+              {words.length < defaultGame.minWords && (
+                <span className="saved-game-warning">
+                  Añade al menos {defaultGame.minWords} palabras para jugar.
+                </span>
+              )}
+            </div>
+            <button
+              className="game-option-button"
+              type="button"
+              disabled={words.length < defaultGame.minWords}
+              onClick={onPlayDefault}
+            >
+              Jugar <Icon name="arrow" size={15} />
+            </button>
+          </article>
+        </section>
+      )}
 
       <form className="game-builder" onSubmit={handleSubmit}>
         <div className="builder-heading">

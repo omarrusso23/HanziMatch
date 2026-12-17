@@ -3,6 +3,7 @@ import AddWordModal from './components/AddWordModal'
 import CustomGamesPage from './components/CustomGamesPage'
 import LearningPage from './components/LearningPage'
 import Sidebar from './components/Sidebar'
+import StudyPage from './components/StudyPage'
 import VocabularyPage from './components/VocabularyPage'
 import useVocabulary from './hooks/useVocabulary'
 import useCustomGames from './hooks/useCustomGames'
@@ -58,7 +59,7 @@ export default function App() {
     setIsAddingWord(true)
   }
 
-  function startGame(gameId = games[0]?.id, selectedWords = words) {
+  function startGame(gameId = games[0]?.id, selectedWords = words, options = {}) {
     const game = games.find((item) => item.id === gameId)
     if (!game) return
 
@@ -69,9 +70,10 @@ export default function App() {
 
     setActiveSession({
       gameType: game.id,
-      title: '',
+      title: options.title ?? '',
       wordIds: selectedWords === words ? null : selectedWords.map((word) => word.id),
       topicId: null,
+      returnPage: options.returnPage,
     })
     setGameLaunchError('')
     setPage('game')
@@ -168,6 +170,14 @@ export default function App() {
               />
             )}
 
+            {page === 'study' && (
+              <StudyPage
+                words={words}
+                topics={topics}
+                onViewVocabulary={() => setPage('vocabulary')}
+              />
+            )}
+
             {page === 'games' && (
               <CustomGamesPage
                 words={words}
@@ -178,6 +188,10 @@ export default function App() {
                 onCreate={createGame}
                 onDelete={deleteGame}
                 onPlay={startCustomGame}
+                onPlayDefault={() => startGame(undefined, words, {
+                  title: 'Práctica de vocabulario',
+                  returnPage: 'games',
+                })}
               />
             )}
 
@@ -185,7 +199,7 @@ export default function App() {
               <ActiveGame
                 words={activeWords}
                 title={activeSession?.title}
-                onExit={() => setPage(activeSession?.wordIds ? 'games' : 'learn')}
+                onExit={() => setPage(activeSession?.returnPage ?? (activeSession?.wordIds ? 'games' : 'learn'))}
               />
             )}
 

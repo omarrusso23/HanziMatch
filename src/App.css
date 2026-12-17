@@ -1370,6 +1370,14 @@ p {
   margin-bottom: 14px;
 }
 
+.default-game-section {
+  margin: 24px 0;
+}
+
+.default-game-section > .section-heading {
+  margin-bottom: 14px;
+}
+
 .saved-games-list {
   display: grid;
   gap: 9px;

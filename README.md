@@ -4,11 +4,23 @@ Aplicación para practicar vocabulario chino. Incluye una página de bienvenida,
 
 Para continuar el desarrollo, consulta la [guía de desarrollo](./docs/GUIA_DE_DESARROLLO.md), que explica estilos, diseño responsive, datos, juegos nuevos, pruebas y publicación.
 
+Para crear una aplicación independiente de japonés mientras aprendes, consulta la [guía de japonés de N5 a N1](./docs/JAPANESE_LEARNING_APP_GUIDE.md).
+
 La paleta se inspira en la tinta, el bermellón, el dorado y el jade; sus variables están centralizadas en `src/index.css`.
 
 La pronunciación usa la síntesis de voz del navegador y no envía texto a un servicio externo. Requiere que el navegador y el dispositivo admitan voz y, para una pronunciación adecuada, que tengan una voz china instalada.
 
 Si no se oye en una tableta Android, sube el volumen multimedia y abre los ajustes del dispositivo. Busca «Texto a voz» o «Salida de texto a voz» (la ubicación depende del dispositivo), elige un motor de voz e instala los datos de voz de chino mandarín. Prueba la voz desde esos ajustes y después vuelve a abrir la aplicación; si sigue sin funcionar, prueba otro navegador actualizado. Consulta la [ayuda de Android sobre texto a voz](https://support.google.com/accessibility/android/answer/6006983?hl=es).
+
+### Zona de estudio
+
+En «Estudiar» puedes repasar palabras por tema, practicar la escritura con el dedo, un lápiz, el ratón o el teclado, y consultar tu progreso. El repaso y la escritura son autoevaluaciones; la aplicación no corrige los trazos. Los contadores se guardan en este navegador y solo incluyen las palabras que todavía están en tu vocabulario.
+
+El repaso usa FSRS-6 mediante `ts-fsrs`, con retención objetivo del 90 % y parámetros predeterminados. Tras mostrar la respuesta, elige «Otra vez» si no la recordabas; «Difícil», «Bien» o «Fácil» indican que sí la recordaste. Cada botón muestra el intervalo estimado. Los pasos iniciales son 1 y 10 minutos y, tras un fallo de una tarjeta de repaso, se usa un paso de reaprendizaje de 10 minutos. Las fechas se calculan para cada tarjeta; no se limitan a un máximo de 30 días. Puedes practicar antes en «Todas las palabras», pero valorar una palabra cambia su fecha.
+
+Esta implementación usa el mismo modelo FSRS-6 disponible en Anki, pero no reproduce todas sus opciones: no optimiza parámetros, no aplica límites diarios, día de corte ni variación aleatoria de intervalos. Por tanto, las fechas pueden diferir de Anki y no hay sincronización con AnkiWeb. Al cambiar desde el sistema anterior se reinician sus fechas y las palabras vuelven a estar pendientes; los contadores de estudio se conservan. Las fechas y el progreso solo se guardan en este navegador: no se sincronizan entre dispositivos ni se incluyen en el JSON de vocabulario. Actualmente no hay notificaciones.
+
+La práctica de pronunciación requiere un navegador compatible y permiso para usar el micrófono. Antes de empezar debes aceptar que el navegador puede enviar tu voz a su proveedor de reconocimiento. La aplicación no guarda audio ni transcripciones; solo guarda contadores de intentos y coincidencias. La comparación usa el texto reconocido, no mide los tonos ni ofrece una calificación fonética; una coincidencia no garantiza una pronunciación correcta. La disponibilidad depende del navegador y de su servicio de voz.
 
 ## Ejecutar en local
 
@@ -49,7 +61,7 @@ En «Mi vocabulario», pulsa «Exportar JSON» para descargar todas las palabras
 
 ### Crear juegos
 
-En «Mi vocabulario» puedes crear y eliminar temas, asignarles palabras y filtrarlas por sección. Al eliminar un tema, sus palabras pasan a «General» y los juegos ya creados conservan su selección. En «Mis juegos», elige un tema para usar todas sus palabras —incluidas las que añadas después— o selecciona palabras concretas. El catálogo incluye parejas, tarjetas de memoria con recuerdo activo y un reto de significados de opción múltiple. Si eliminas palabras de una selección guardada, esa ronda solo podrá jugarse cuando conserve el mínimo requerido.
+En «Mi vocabulario» puedes crear y eliminar temas, asignarles palabras y filtrarlas por sección. Al eliminar un tema, sus palabras pasan a «General» y los juegos ya creados conservan su selección. En «Mis juegos» encontrarás un juego de parejas predeterminado que usa todo tu vocabulario actual, incluidas las palabras que añadas después. También puedes crear juegos: elige un tema para usar todas sus palabras o selecciona palabras concretas. El catálogo incluye parejas, tarjetas de memoria con recuerdo activo y un reto de significados de opción múltiple. Si eliminas palabras de una selección guardada, esa ronda solo podrá jugarse cuando conserve el mínimo requerido.
 
 ### Añadir un juego
 
