@@ -5,6 +5,7 @@ import TopicModal from './TopicModal'
 import DeleteTopicModal from './DeleteTopicModal'
 import ImportVocabularyModal from './ImportVocabularyModal'
 import { communityTopicIds } from '../data/topics'
+import { serializeVocabularyExport } from '../data/vocabulary'
 
 export default function VocabularyPage({
   words,
@@ -22,6 +23,7 @@ export default function VocabularyPage({
   const [isImportModalOpen, setIsImportModalOpen] = useState(false)
   const [topicToDelete, setTopicToDelete] = useState(null)
   const [importMessage, setImportMessage] = useState(null)
+  const [exportError, setExportError] = useState('')
   const [isImporting, setIsImporting] = useState(false)
   const importButtonRef = useRef(null)
   const importWordsRef = useRef(onImportWords)
@@ -63,6 +65,27 @@ export default function VocabularyPage({
     requestAnimationFrame(() => importButtonRef.current?.focus())
   }
 
+  function exportVocabulary() {
+    setExportError('')
+    let url
+    let link
+    try {
+      const file = new Blob([serializeVocabularyExport(words, topics)], { type: 'application/json;charset=utf-8' })
+      url = URL.createObjectURL(file)
+      link = document.createElement('a')
+      link.href = url
+      link.download = 'vocabulario-hanzimatch.json'
+      link.hidden = true
+      document.body.appendChild(link)
+      link.click()
+    } catch {
+      setExportError('No se pudo iniciar la descarga del vocabulario.')
+    } finally {
+      link?.remove()
+      if (url) window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    }
+  }
+
   async function handleImport(event) {
     const file = event.target.files[0]
     event.target.value = ''
@@ -84,7 +107,7 @@ export default function VocabularyPage({
     const result = importWordsRef.current(text, selectedTopicId === 'all' ? 'general' : selectedTopicId)
     setImportMessage(result.error
       ? { error: result.error }
-      : { success: `Se importaron ${result.count} ${result.count === 1 ? 'palabra' : 'palabras'}.` })
+      : { success: `Importación completada: ${result.added} ${result.added === 1 ? 'palabra nueva' : 'palabras nuevas'} y ${result.updated} ${result.updated === 1 ? 'actualizada' : 'actualizadas'}.` })
     if (!result.error) closeImportModal()
     setIsImporting(false)
   }
@@ -101,6 +124,9 @@ export default function VocabularyPage({
           <button ref={importButtonRef} className="secondary-button topic-add-button" type="button" onClick={() => { setImportMessage(null); setIsImportModalOpen(true) }}>
             Importar JSON
           </button>
+          <button className="secondary-button topic-add-button" type="button" onClick={exportVocabulary} disabled={!words.length} title="Descargar todo el vocabulario">
+            Exportar JSON
+          </button>
           <button className="secondary-button topic-add-button" onClick={() => setIsAddingTopic(true)}>
             <Icon name="plus" size={16} /> Crear tema
           </button>
@@ -111,6 +137,12 @@ export default function VocabularyPage({
       </div>
 
       {importMessage?.success && <p className="import-success" role="status">{importMessage.success}</p>}
+      {exportError && <p className="form-error" role="alert">{exportError}</p>}
+
+      <details className="speech-help">
+        <summary>¿No escuchas la pronunciación?</summary>
+        <p>Sube el volumen multimedia. En Android, busca «Texto a voz» en Ajustes, instala una voz de chino mandarín y pruébala allí. Después, vuelve a abrir la aplicación o prueba otro navegador actualizado.</p>
+      </details>
 
       <div className="topic-filter" role="group" aria-label="Filtrar vocabulario por tema">
         <button

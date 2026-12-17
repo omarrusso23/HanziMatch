@@ -11,6 +11,10 @@ export const communityTopics = [
 
 export const communityTopicIds = new Set(communityTopics.map((topic) => topic.id))
 
+export function createTopicId() {
+  return `topic-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+}
+
 const storageKey = 'hanzi-match-topics'
 
 export function readTopics() {

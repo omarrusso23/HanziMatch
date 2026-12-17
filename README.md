@@ -8,6 +8,8 @@ La paleta se inspira en la tinta, el bermellón, el dorado y el jade; sus variab
 
 La pronunciación usa la síntesis de voz del navegador y no envía texto a un servicio externo. Requiere que el navegador y el dispositivo admitan voz y, para una pronunciación adecuada, que tengan una voz china instalada.
 
+Si no se oye en una tableta Android, sube el volumen multimedia y abre los ajustes del dispositivo. Busca «Texto a voz» o «Salida de texto a voz» (la ubicación depende del dispositivo), elige un motor de voz e instala los datos de voz de chino mandarín. Prueba la voz desde esos ajustes y después vuelve a abrir la aplicación; si sigue sin funcionar, prueba otro navegador actualizado. Consulta la [ayuda de Android sobre texto a voz](https://support.google.com/accessibility/android/answer/6006983?hl=es).
+
 ## Ejecutar en local
 
 ```sh
@@ -30,16 +32,20 @@ Al añadir una palabra, «Proponer para el vocabulario común» abre un issue de
 
 ### Importar vocabulario desde JSON
 
-En «Mi vocabulario», selecciona un tema y pulsa «Importar JSON». La ventana muestra el formato, ofrece instrucciones que puedes copiar para pedir ayuda a una IA y permite seleccionar el archivo. Si seleccionas «Todos», las palabras se añadirán a «General». Guarda el archivo con extensión `.json` y codificación UTF-8. Debe contener una lista no vacía de objetos con tres campos de texto obligatorios:
+En «Mi vocabulario», selecciona un tema y pulsa «Importar JSON». La ventana muestra el formato, ofrece instrucciones que puedes copiar para pedir ayuda a una IA y permite seleccionar el archivo. Guarda el archivo con extensión `.json` y codificación UTF-8. Debe contener una lista no vacía de objetos con tres campos de texto obligatorios y un tema opcional:
 
 ```json
 [
-  { "hanzi": "你好", "pinyin": "nǐ hǎo", "meaning": "hola" },
-  { "hanzi": "谢谢", "pinyin": "xièxie", "meaning": "gracias" }
+  { "hanzi": "你好", "pinyin": "nǐ hǎo", "meaning": "hola", "topic": "Saludos" },
+  { "hanzi": "谢谢", "pinyin": "xièxie", "meaning": "gracias", "topic": "Saludos" }
 ]
 ```
 
-`hanzi` contiene los caracteres chinos, `pinyin` su pronunciación y `meaning` su significado. No dejes campos vacíos ni repitas caracteres chinos, ni dentro del archivo ni entre las palabras existentes. Si el archivo es inválido o contiene duplicados, no se importa ninguna palabra. La importación añade palabras sin borrar las existentes y se guarda únicamente en el navegador actual.
+`hanzi` contiene los caracteres chinos, `pinyin` su pronunciación y `meaning` su significado. `topic` es el nombre del tema: se reutiliza el tema existente sin distinguir mayúsculas de minúsculas o se crea si no existe. Si omites `topic`, se utiliza el tema seleccionado, o «General» si está seleccionado «Todos». Si se incluye, no puede estar vacío. Las palabras ya existentes se actualizan con el pinyin, significado y tema importados; las demás se añaden sin borrar las existentes. No repitas caracteres chinos dentro del archivo: si hay duplicados o campos inválidos, no se importa ninguna palabra. Los datos se guardan únicamente en el navegador actual.
+
+### Exportar vocabulario
+
+En «Mi vocabulario», pulsa «Exportar JSON» para descargar todas las palabras visibles en tu colección, incluidas las comunitarias, independientemente de los filtros. El archivo incluye el nombre del tema en el campo `topic`, que se restaura al importarlo. Los temas vacíos no se incluyen en el archivo.
 
 ### Crear juegos
 

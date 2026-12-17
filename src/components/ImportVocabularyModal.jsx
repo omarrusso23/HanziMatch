@@ -2,11 +2,11 @@ import { useRef, useState } from 'react'
 import Icon from './Icon'
 
 const example = `[
-  { "hanzi": "你好", "pinyin": "nǐ hǎo", "meaning": "hola" },
-  { "hanzi": "谢谢", "pinyin": "xièxie", "meaning": "gracias" }
+  { "hanzi": "你好", "pinyin": "nǐ hǎo", "meaning": "hola", "topic": "Saludos" },
+  { "hanzi": "谢谢", "pinyin": "xièxie", "meaning": "gracias", "topic": "Saludos" }
 ]`
 
-const aiPrompt = `Convierte o revisa mi lista de vocabulario chino para Hanzi Match. Devuelve solo JSON válido: una lista no vacía de objetos con los campos de texto no vacíos "hanzi", "pinyin" y "meaning" (significado en español). No repitas palabras con el mismo hanzi. Sigue este ejemplo:
+const aiPrompt = `Convierte o revisa mi lista de vocabulario chino para Hanzi Match. Devuelve solo JSON válido: una lista no vacía de objetos con los campos de texto no vacíos "hanzi", "pinyin", "meaning" (significado en español) y "topic" (nombre del tema). Usa el mismo nombre de tema para las palabras de una misma categoría. No repitas palabras con el mismo hanzi. Sigue este ejemplo:
 ${example}
 
 Mi lista de vocabulario:
@@ -41,9 +41,9 @@ export default function ImportVocabularyModal({ topicName, error, isImporting, o
         </button>
         <div className="eyebrow"><span className="eyebrow-line" /> AÑADE VARIAS PALABRAS</div>
         <h2 id="import-modal-title">Importar JSON</h2>
-        <p>Guarda un archivo <strong>.json</strong> en UTF-8 con una lista no vacía. Cada palabra necesita tres textos: <strong>hanzi</strong> (caracteres), <strong>pinyin</strong> y <strong>meaning</strong> (significado).</p>
+        <p>Guarda un archivo <strong>.json</strong> en UTF-8 con una lista no vacía. Cada palabra necesita tres textos: <strong>hanzi</strong> (caracteres), <strong>pinyin</strong> y <strong>meaning</strong> (significado). Añade <strong>topic</strong> con el nombre del tema para organizarla automáticamente.</p>
         <pre>{example}</pre>
-        <p>Se añadirán al tema <strong>{topicName}</strong>. Si falta un campo o hay palabras repetidas en el archivo o en tu vocabulario, no se importará ninguna.</p>
+        <p>Los temas indicados se reutilizan o se crean automáticamente. Las palabras sin <strong>topic</strong> se asignan a <strong>{topicName}</strong>. Las palabras que ya existen se actualizan con los datos y el tema del archivo. Si hay campos inválidos o palabras repetidas dentro del archivo, no se importará ninguna.</p>
         <label htmlFor="import-ai-prompt">¿Necesitas ayuda? Copia este texto para pedir a una IA que prepare o revise tu lista:</label>
         <textarea id="import-ai-prompt" readOnly value={aiPrompt} rows={4} onFocus={(event) => event.target.select()} />
         <button className="secondary-button import-copy-button" type="button" onClick={copyPrompt}>Copiar instrucciones para IA</button>

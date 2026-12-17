@@ -4,6 +4,18 @@
   flex: 0 0 auto;
 }
 
+.speech-help {
+  margin-top: 20px;
+  color: #aab6c3;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.speech-help summary {
+  color: #d3a665;
+  cursor: pointer;
+}
+
 .speech-button {
   display: grid;
   width: 31px;
@@ -24,13 +36,12 @@
 }
 
 .speech-error {
-  position: absolute;
-  z-index: 4;
-  top: calc(100% + 6px);
-  right: 0;
-  width: max-content;
-  max-width: min(250px, 70vw);
-  padding: 9px 11px;
+  position: fixed;
+  z-index: 10;
+  right: 16px;
+  bottom: 16px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 12px 14px;
   border: 1px solid rgba(var(--primary-rgb), 0.35);
   border-radius: 4px;
   color: var(--ink);

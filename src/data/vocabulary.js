@@ -104,6 +104,16 @@ export function writeVocabulary(words) {
   window.localStorage.setItem(storageKey, JSON.stringify(words))
 }
 
+export function serializeVocabularyExport(words, topics) {
+  const entries = words.map((word) => ({
+    hanzi: word.hanzi,
+    pinyin: word.pinyin,
+    meaning: word.meaning,
+    topic: topics.find((topic) => topic.id === word.topicId)?.name ?? 'General',
+  }))
+  return JSON.stringify(entries, null, 2)
+}
+
 export function writeHiddenCommunityWordIds(ids) {
   window.localStorage.setItem(hiddenCommunityWordsStorageKey, JSON.stringify(ids))
 }

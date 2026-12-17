@@ -7,11 +7,12 @@ import {
 } from '../data/vocabulary'
 import {
   communityTopicIds,
+  createTopicId,
   generalTopic,
   readTopics,
   writeTopics,
 } from '../data/topics'
-import { parseVocabularyImport } from '../data/vocabularyImport'
+import { parseVocabularyImport, prepareVocabularyImport } from '../data/vocabularyImport'
 
 export default function useVocabulary() {
   const [initialData] = useState(() => {
@@ -67,7 +68,7 @@ export default function useVocabulary() {
     }
 
     const topic = {
-      id: `topic-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: createTopicId(),
       name: normalizedName,
     }
     saveTopics([...topics, topic])
@@ -105,25 +106,43 @@ export default function useVocabulary() {
       return { error: 'Selecciona un tema válido para importar las palabras.' }
     }
 
-    const result = parseVocabularyImport(text, words)
+    const result = parseVocabularyImport(text)
     if (result.error) return result
 
-    const importedWords = result.words.map((word) => ({
-      ...word,
-      topicId,
-      id: `${Date.now()}-${Math.random()}`,
-    }))
-    const nextWords = [...importedWords, ...words]
+    const imported = prepareVocabularyImport(result.words, words, topics, topicId)
+    const hasNewTopics = imported.topics.length !== topics.length
+    if (hasNewTopics) {
+      try {
+        writeTopics(imported.topics)
+      } catch {
+        const error = 'No se pudieron guardar los temas importados en este navegador.'
+        setTopicsError(error)
+        return { error }
+      }
+    }
     try {
-      writeVocabulary(nextWords)
+      writeVocabulary(imported.words)
     } catch {
-      const error = 'No se pudieron guardar las palabras importadas en este navegador.'
-      setVocabularyError(error)
+      let error = 'No se pudieron guardar las palabras importadas en este navegador.'
+      if (hasNewTopics) {
+        try {
+          writeTopics(topics)
+        } catch {
+          setTopics(imported.topics)
+          error += ' Los temas nuevos sí se guardaron, pero las palabras no se importaron.'
+          setTopicsError('Se guardaron los temas nuevos, pero no se pudo revertir su creación.')
+        }
+      }
+      setVocabularyError('No se pudieron guardar las palabras importadas en este navegador.')
       return { error }
     }
-    setWords(nextWords)
+    setWords(imported.words)
     setVocabularyError('')
-    return { count: importedWords.length, error: '' }
+    if (hasNewTopics) {
+      setTopics(imported.topics)
+      setTopicsError('')
+    }
+    return { added: imported.added, updated: imported.updated, error: '' }
   }
 
   function deleteWord(id) {

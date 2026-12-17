@@ -856,7 +856,7 @@ p {
 
 .secondary-button {
   min-height: 37px;
-  color: var(--green);
+  color: var(--surface-elevated) !important;
   background: white;
 }
 
